@@ -1,0 +1,12 @@
+[submodule "self-hosted"]
+	path = self-hosted
+	url = git@github.com:alfredo-ardito/self-hosted.git
+	branch = main
+[submodule "web-ui"]
+	path = web-ui
+	url = git@github.com:alfredo-ardito/web-ui.git
+	branch = pr/addons-from-list
+[submodule "yts-addon"]
+	path = yts-addon
+	url = git@github.com:alfredo-ardito/yts-addon.git
+	branch = main
