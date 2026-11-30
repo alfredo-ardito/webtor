@@ -14,10 +14,10 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 |---|---|
 | Goal | Make the self-hosted Webtor app much simpler, keeping what is tested and working, and then improve the home page |
 | Method | A safety tag and a `simplify` branch in all four repos, then one slice at a time, each tested, rebuilt, checked and committed only on request |
-| `web-ui` | 48 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
+| `web-ui` | 50 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
 | `self-hosted` | 7 commits, 63 files changed, about 9,200 lines deleted (unchanged since the first report) |
 | `yts-addon` | 1 commit: the Top rated and Exclude documentaries switches |
-| Umbrella repo | 41 commits on `simplify`, mostly pointer bumps |
+| Umbrella repo | 43 commits on `simplify`, mostly pointer bumps |
 | Tests at the end | Go: all 55 packages pass (last full run before the player work; the packages touched since pass). JS: 1,359 tests at the last full run; the new modules' tests pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
 | Pushed to GitHub | Nothing. Everything is local on the `simplify` branch |
 
@@ -80,6 +80,7 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Picture-in-picture with subtitles | The browser's own picture-in-picture loses the subtitles. A new button moves the whole player into a Document Picture-in-Picture window (Chromium only; other browsers keep their own) | `b3edfb59` |
 | Subtitle position | A per-browser setting, 0–40 % of the picture's height: a slider in the player's ⋮ menu and a card in the profile's Preferences, kept in sync. Chromium only | `b3edfb59` |
 | Stretch kept, unless picture-in-picture | The stretch choice was already kept per browser and read at start. Opening picture-in-picture now saves it as off, so a player last used in picture-in-picture starts at the normal width, not stretched and not in a picture-in-picture window | `66bcb295` |
+| Show password | A "Show password" checkbox on the profile's password form and on the password login page, in all 12 languages, so a typed password can be checked before saving | `c58a0896` |
 
 ---
 
@@ -161,7 +162,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `0c9f0c50` |
+| `web-ui` | `simplify` | `a3f081f7` |
 | `self-hosted` | `simplify` | `17e260c` |
 | `yts-addon` | `simplify` | `3553d25` |
 
