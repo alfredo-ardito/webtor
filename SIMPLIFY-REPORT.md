@@ -14,11 +14,11 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 |---|---|
 | Goal | Make the self-hosted Webtor app much simpler, keeping what is tested and working, and then improve the home page |
 | Method | A safety tag and a `simplify` branch in all four repos, then one slice at a time, each tested, rebuilt, checked and committed only on request |
-| `web-ui` | 37 commits, 767 files changed, about 107,000 lines deleted, about 3,000 added |
+| `web-ui` | 42 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
 | `self-hosted` | 7 commits, 63 files changed, about 9,200 lines deleted (unchanged since the first report) |
 | `yts-addon` | 1 commit: the Top rated and Exclude documentaries switches |
-| Umbrella repo | 29 commits on `simplify`, mostly pointer bumps |
-| Tests at the end | Go: all 55 packages pass. JS: 1,359 tests, all pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
+| Umbrella repo | 34 commits on `simplify`, mostly pointer bumps |
+| Tests at the end | Go: all 55 packages pass (last full run before the player work; the packages touched since pass). JS: 1,359 tests at the last full run; the new modules' tests pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
 | Pushed to GitHub | Nothing. Everything is local on the `simplify` branch |
 
 ---
@@ -71,6 +71,13 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Back to the list | A button at the top and bottom of the player page, and the navbar logo, take you back to the home page with the same type, catalog, filters, loaded pages and scroll position | `2b97bf73` |
 | Filters kept per catalog and Language from the profile | Genre, Sort, Language and Year keep their values for each catalog; a Language filter nobody chose a value for is filled with the profile's preferred language | `6d6ef2e7` |
 | YTS switches | "Sort by year" became a "Top rated" checkbox (active only for the Newest sorts) and a new "Exclude documentaries" checkbox was added; a single-option filter is now a checkbox and a manifest can say when it applies | `aa4b4f87` (`web-ui`), `3553d25` (`yts-addon`) |
+| Home description inside the accordion | The "Paste a magnet link or upload…" text moved into the collapsed block to save space | `ee1a66e0` |
+| Stretch to window width | A player button makes the picture as wide as the window (kept per browser); the film is held to what fits under the navbar so the controls stay on screen | `ce80257f` |
+| Smaller home header | The logo, badge and "Stream & download torrents in your browser" heading are smaller, so the magnet box and Continue Watching sit higher | `0a20dd0d` |
+| Back-to-top button | A round button at the bottom right, shown after scrolling about 400 px (hidden on the player page, where the controls sit in that corner) | `0a20dd0d` |
+| Dim the page while watching | While a film plays and the control bar has faded away, the page around the player goes dark; it comes back with the bar. The navbar stays bright. Off while paused, for audio, in fullscreen | `0a20dd0d`, `4c1c0815` |
+| Picture-in-picture with subtitles | The browser's own picture-in-picture loses the subtitles. A new button moves the whole player into a Document Picture-in-Picture window (Chromium only; other browsers keep their own) | `b3edfb59` |
+| Subtitle position | A per-browser setting, 0–40 % of the picture's height: a slider in the player's ⋮ menu and a card in the profile's Preferences, kept in sync. Chromium only | `b3edfb59` |
 
 ---
 
@@ -140,6 +147,8 @@ The summary is in `DEAD-CODE-SCAN.md`.
 - Long passages in `docs/player.md` and `docs/subtitle_translate.md` about removed features (both carry a note saying they are history), mock-ups in `docs/uikit.html`, the dated plans in `docs/superpowers/`, and about 20 comment lines in the player JS that still say "upload".
 - The Stremio manifest text still says playing through Webtor "needs a paid Webtor plan".
 - The "indexers" word remains in the Discover Only setting in the 11 non-English languages.
+- Picture-in-picture and the subtitle position work only in Chromium browsers; Firefox and Safari have no API for them. The picture-in-picture window was checked in headless Chromium (the video moved, kept playing, kept its controls) but not seen with subtitles on screen.
+- `Player.wiring.test.js` hangs after 91 passing tests, with or without the latest work.
 - The instance has no administrator password yet.
 - `self-hosted/persist.bak` (4.7 GB, owned by root) can only be deleted by you: `sudo rm -rf self-hosted/persist.bak`.
 
@@ -149,8 +158,8 @@ The summary is in `DEAD-CODE-SCAN.md`.
 
 | Repository | Branch | Latest commit |
 |---|---|---|
-| Umbrella (`webtor`) | `simplify` | `b69a24c` |
-| `web-ui` | `simplify` | `b4ac2247` |
+| Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
+| `web-ui` | `simplify` | `b3edfb59` |
 | `self-hosted` | `simplify` | `17e260c` |
 | `yts-addon` | `simplify` | `3553d25` |
 
