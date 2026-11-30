@@ -2,9 +2,9 @@
 
 **Made by Claude Code**
 
-Date: 29 November 2026
+Date: 30 November 2026 (first version 29 November 2026)
 
-This report covers the work done to make the self-hosted Webtor instance simpler: what was analysed, what was removed slice by slice, how each step was checked, what went wrong along the way, and what is left. It follows the earlier project report (`REPORT.md`), which covers the Discover changes, the YTS addon and the Docker setup.
+This report covers the work done to make the self-hosted Webtor instance simpler and to improve its home page: what was analysed, what was removed slice by slice, what was changed on the home page, how each step was checked, what went wrong along the way, and what is left. It follows the earlier project report (`REPORT.md`), which covers the Discover changes, the YTS addon and the Docker setup.
 
 ---
 
@@ -12,23 +12,24 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 
 | Item | Result |
 |---|---|
-| Goal | Make the self-hosted Webtor app much simpler, keeping what is tested and working |
+| Goal | Make the self-hosted Webtor app much simpler, keeping what is tested and working, and then improve the home page |
 | Method | A safety tag and a `simplify` branch in all four repos, then one slice at a time, each tested, rebuilt, checked and committed only on request |
-| `web-ui` | 15 commits, about 630 files changed, about 98,000 lines deleted, about 1,100 added |
-| `self-hosted` | 7 commits, 63 files changed, about 9,200 lines deleted |
-| Umbrella repo | 16 pointer-bump commits |
-| `yts-addon` | Untouched |
-| Tests at the end | Go passes. JS: 1,347 tests; the last full run had one failure, an Umami timing test that passes when run alone (see section 6) |
+| `web-ui` | 37 commits, 767 files changed, about 107,000 lines deleted, about 3,000 added |
+| `self-hosted` | 7 commits, 63 files changed, about 9,200 lines deleted (unchanged since the first report) |
+| `yts-addon` | 1 commit: the Top rated and Exclude documentaries switches |
+| Umbrella repo | 29 commits on `simplify`, mostly pointer bumps |
+| Tests at the end | Go: all 55 packages pass. JS: 1,359 tests, all pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
 | Pushed to GitHub | Nothing. Everything is local on the `simplify` branch |
 
 ---
 
 ## 2. How the work was organised
 
-1. **Safety first.** Before any change, the tag `stable-pre-simplify` and the branch `simplify` were created in all four repositories (umbrella, `self-hosted`, `web-ui`, `yts-addon`). The tag restores the version that worked before any cut.
+1. **Safety first.** Before any change, the tag `stable-pre-simplify` and the branch `simplify` were created in all four repositories. The tag restores the version that worked before any cut.
 2. **Analysis.** The app was analysed and the cuts were proposed in three tiers: configuration and clutter (Tier 1), unused features (Tier 2) and deeper changes (Tier 3).
-3. **Slices.** Each slice followed the same loop: find the code and its dependants, delete it, make the build pass, fix or remove the tests that covered it, rebuild the Docker image, check the pages and logs in the running container, then commit only when asked.
-4. **Decisions stayed with you.** Features that might be in use (Stremio, subtitles, ZIP downloads, languages, the API) were asked about before anything was removed.
+3. **Slices.** Each slice followed the same loop: find the code and its dependants, delete or change it, make the build pass, fix or remove the tests that covered it, rebuild the Docker image, check the pages and logs in the running container, then commit only when asked.
+4. **One branch per job.** From the home page work on, each job had its own short branch (`ui-home`, `ui-home-2`, `cleanup-status`, `cleanup-dead`, `cleanup-docs` and others), merged into `simplify` as a fast-forward once it was tested and approved.
+5. **Decisions stayed with you.** Features that might be in use (Stremio, subtitles, ZIP downloads, languages, the API) were asked about before anything was removed.
 
 ---
 
@@ -37,82 +38,131 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 | # | Slice | What went | Commit (`web-ui`) |
 |---|---|---|---|
 | 1 | Config and clutter (Tier 1) | In `self-hosted`: Vault switched off, upstream tests, CI workflows and Renovate config removed | `72b2785` (`self-hosted`) |
-| 2 | Payments and donations | `/donate`, `/trial`, offers and payment services, winback and tier-welcome mails, the Stremio paywall video, the plan box and the player lock card (Go, templates and JS) | `705f934d` |
+| 2 | Payments and donations | `/donate`, `/trial`, offers and payment services, winback and tier-welcome mails, the Stremio paywall video, the plan box and the player lock card | `705f934d` |
 | 3 | Marketing and SEO | `/about`, `/support`, `/legal`, the sitemap, IndexNow, `llms.txt`, 20 tool landing pages, the abuse-report service, the footer links | `d1ef3403` |
 | 4 | AI features | AI recommendations in Discover, the AI enrichment fallback and the shared AI client (AI *subtitle* translation stays) | `e0073277`, fix `d387dc88` |
-| 5 | WebDAV, S3 handler, release subscriptions | The user-facing WebDAV and S3 endpoints, release subscriptions with their mails, bell and cron job, and the shared `libfs`/`vfs` code | `8d53db0a` |
-| 6 | Profile tier card | The "Free / Unlimited bandwidth / Ad-free" card, which meant nothing on a single-user instance | `59f7eba3` |
+| 5 | WebDAV, S3 handler, release subscriptions | The user-facing WebDAV and S3 endpoints, release subscriptions with their mails, bell and cron job | `8d53db0a` |
+| 6 | Profile tier card | The "Free / Unlimited bandwidth / Ad-free" card | `59f7eba3` |
 | 7 | Dead CSS and locale strings | About 1,300 unused translation strings in each language file and about 50 CSS rules | `9cbdfb85` |
 | 8 | Documentation | Docs for removed features deleted, `CLAUDE.md` and README trimmed, a "This fork" note added | `9f303db7` |
-| 9 | Torznab indexers and streaming backends | The Torznab client and profile section, Real-Debrid and TorBox, and the per-user backend list; streams now always play through Webtor | `110df333` |
-| 10 | Embeds | The `/embed` pages, the Embed Domains list, the embed job, the player's Embed button and the embed-only restart paths | `efc81c71` |
-| 11 | Notifications and speed test | The bell and feed, mail sending, SMTP settings, the notification cron job, `/speedtest` and its links | `39696bd6` |
+| 9 | Torznab indexers and streaming backends | The Torznab client and profile section, Real-Debrid and TorBox; streams now always play through Webtor | `110df333` |
+| 10 | Embeds | The `/embed` pages, the Embed Domains list, the embed job, the player's Embed button | `efc81c71` |
+| 11 | Notifications and speed test | The bell and feed, mail sending, SMTP settings, the notification cron job, `/speedtest` | `39696bd6` |
 | 12 | Uploaded user subtitles | "My Subtitles" upload, the `/user-subtitle` route and the upload UI in the player | `2ef810c4` |
 | 13 | Wording fix | The Discover Only text no longer mentions indexers (English only) | `47584d07` |
-| 14 | Vault | The Vault client, `/vault` page, nav link, profile section, pledge button and modal, API routes, onboarding step, export entries; in `self-hosted` the Vault service, its database, bucket, cron jobs and two NATS consumers | `d3454497` (`web-ui`), `17e260c` (`self-hosted`); a leftover test removed in `27f21126` |
+| 14 | Vault | The Vault client, `/vault` page, nav link, profile section, pledge button and modal, API routes, onboarding step; in `self-hosted` the Vault service, its database, bucket, cron jobs and two NATS consumers | `d3454497` (`web-ui`), `17e260c` (`self-hosted`) |
+| 15 | Vaulting/vaulted status states | The nine states of Vault's transfer in the transfer status (chain node, badge, bar, hint), their icons, colours and strings in all 12 languages, the design pages' Vault rows and the tests and fixtures | `ab4ef34a` |
+| 16 | Dead-code scan, groups A to J | See section 5 | nine commits, `39778f90` to `b4ac2247` |
 
 ---
 
-## 4. What stays
+## 4. Home page and Discover work
 
-- **Core:** the web player, transfer status, Library, Continue Watching, Discover (with the extra catalog filters and saved filters added earlier), Stremio addon and catalog sources.
+After the removals, the home page and the Discover app were reworked. Each item was checked in a headless browser against the rebuilt container.
+
+| Change | What it does | Commit (`web-ui`) |
+|---|---|---|
+| Continue Watching holds 64 titles | The ribbon used to drop old titles after 10; it now keeps 64 | `bfed8660` |
+| Discover moved onto the home page | The whole Discover app sits under Continue Watching; the `/discover` page is gone and redirects to `/` with its query and language kept, so old links and the `?id=…&type=…` deep links still work. The nav entries and sign-in card for Discover were removed | `1d74e5e1` |
+| Watchlist shows titles without a poster | New releases with no poster yet were counted in the badge but never listed; they are now looked up again when the list loads | `883a0468` |
+| Watchlist files titles under their real type | A series listed as a movie by a catalog (for example "The Body") went under the wrong tab; OMDB is now asked for the real type when saving | `068c7727` |
+| Discover remembers the catalog per type | Going from Series back to Movie reopened Cinemeta's Popular instead of YTS; each type now remembers its own catalog | `289262ee` |
+| Collapsed magnet and upload block | The search box, drop zone and demo link sit in an accordion, closed on load and opened by a failed submit | `6f052b8a` |
+| Back to the list | A button at the top and bottom of the player page, and the navbar logo, take you back to the home page with the same type, catalog, filters, loaded pages and scroll position | `2b97bf73` |
+| Filters kept per catalog and Language from the profile | Genre, Sort, Language and Year keep their values for each catalog; a Language filter nobody chose a value for is filled with the profile's preferred language | `6d6ef2e7` |
+| YTS switches | "Sort by year" became a "Top rated" checkbox (active only for the Newest sorts) and a new "Exclude documentaries" checkbox was added; a single-option filter is now a checkbox and a manifest can say when it applies | `aa4b4f87` (`web-ui`), `3553d25` (`yts-addon`) |
+
+---
+
+## 5. Dead-code scan
+
+A scan with `deadcode`, `staticcheck`, an import-graph script and plain searches found what the removals had left behind. Everything was approved and done in nine commits:
+
+| Group | What | Commit |
+|---|---|---|
+| A | 17 Go functions and fields nobody called | `39778f90` |
+| B | The unused `models/ai_enrich` package | `20a64822` |
+| D | Unused test helpers | `9683c472` |
+| G | Two JS files nothing referenced | `f1b5f336` |
+| H | 21 unused locale strings and 10 orphaned translator notes, in all 12 languages | `21865047` |
+| C | Code only tests reached (the Stremio season filter, the status stream's "final message", wrappers, `PaidTier`) | `5df3e5f2` |
+| E | The locked/PRO state of the onboarding checklist; the dev preview is now `?onboarding=1` | `9b490df8` |
+| F | Vault-page leftovers: the status stream's badge-only mode, an unused template, CSS, fixtures | `23a0941f` |
+| I | The API docs: the swagger spec still listed `/vault` endpoints and models that no longer exist | `f99715be` |
+| J | Comments and docs about removed features, plus leftovers found on the way | `ece048e5`, `b4ac2247` |
+
+The summary is in `DEAD-CODE-SCAN.md`.
+
+---
+
+## 6. What stays
+
+- **Core:** the web player, transfer status, Library, Continue Watching, Discover (now on the home page, with per-catalog filters), Stremio addon and catalog sources.
 - **Subtitles:** subtitles from the torrent, subtitles inside the video, OpenSubtitles lookups and the AI translation track.
-- **API:** the JSON API at `/api/v1` with its key on the profile page, kept at your request.
+- **API:** the JSON API at `/api/v1` with its key on the profile page, kept at your request. Its published docs now match the code.
 - **Languages:** all 12 interface languages, kept at your request.
 - **Metrics and PWA:** kept at your request (Metrics is switched off, PWA is only a manifest).
-- **Data:** every database table and migration for a removed feature, and the old `vault` database and storage folder. No data was deleted.
-- **YTS addon:** unchanged and still working.
+- **Data:** every database table and migration for a removed feature, and the old `vault` database and storage folder. No data was deleted. Those tables' rows are no longer in the profile data export (noted in `docs/data_export.md`).
+- **YTS addon:** working, with the new switches.
 
 ---
 
-## 5. Smaller finds along the way
+## 7. Smaller finds along the way
 
-- **YTS catalog "not working".** The addon itself was fine. Your machine's LAN address had changed from `.17` to `.16`, so the addon URL saved in Webtor pointed at an address that no longer existed. Re-adding it with the new address fixed it. A fixed address for the machine would stop it recurring.
-- **The "Free" card.** On your instance every account got a made-up "Free" tier, so the card was removed.
-- **Streaming Backends and Torrent indexers.** Explained, then removed at your request.
-- **Embed Domains and API.** Explained; Embed Domains was removed and the API kept.
+- **YTS catalog "not working".** The addon itself was fine. Your machine's LAN address had changed, so the addon URL saved in Webtor pointed at an address that no longer existed. Re-adding it fixed it. A fixed address for the machine would stop it recurring.
+- **Watchlist showing 5 but listing 2.** Three bookmarked titles were new releases with no poster yet; the lookup treated "no poster" as "not found", so they were counted but not shown.
+- **"The Body" under Movies.** The YTS catalog listed a series as a movie; Webtor saved whatever the catalog said.
+- **The logo went home instead of back.** The navbar is redrawn on every page swap, so the first logo handler was lost while a movie played; it now listens on the whole page.
+- **Stale API docs.** The published spec promised `/vault` endpoints that return 404, and a test that checked for them kept passing because the spec was stale.
+- **A mechanism dead since Vault.** The status stream's "final message" was only ever sent for a vaulted torrent, so it did nothing after the Vault removal.
+- **The open instance.** The app warns that anyone who knows the address has full access; setting an administrator password is still to do.
 
 ---
 
-## 6. Problems found and how they were handled
+## 8. Problems found and how they were handled
 
 | Problem | Cause | Fix |
 |---|---|---|
 | Discover page failed to parse after the AI removal | An over-wide edit duplicated a block in `DiscoverApp.jsx` | Caught by the tests, fixed in a follow-up commit (`d387dc88`) |
 | Profile page broke partway after removing notifications | A template block was left behind | Found in the log during the rebuild check, fixed before committing |
-| Some strings were deleted that the code builds at runtime | The unused-string scan could not see keys assembled in code (`discover.type.*`, list-editor messages) | Restored, and those groups are now excluded from later scans |
+| Some strings were deleted that the code builds at runtime | The unused-string scan could not see keys assembled in code | Restored, and those groups are now excluded from later scans |
 | Shared test helpers were deleted with the tests that held them | Helpers lived inside removed test files | Restored into small shared files |
-| A few tests failed only in the full run | Timing under load (`TestStatusStream_*`, one Umami and one `pollProgress` test) | They pass when run alone; not caused by the changes |
+| The home page template failed to render a badge label | Inside the view, `.Lang` is not the context | Caught by the new render test, fixed with `$.Lang` |
+| The back button would have broken after Discover moved | The popstate filter matched every path | Changed to an exact match on the home path |
+| Two existing Discover tests asserted the old reset of filters | They expected a catalog to open unfiltered | Updated to the new behaviour |
+| A removed function took its explanatory comment with it | The comment was attached to a wrapper | Restored onto the real function |
+| A few tests fail only in the full run | Timing under load (`TestStatusStream_*`, one Umami and one `pollProgress` test and similar) | They pass when run alone; not caused by the changes |
 
 ---
 
-## 7. Known leftovers
+## 9. Known leftovers
 
-- The status view code still contains the unreachable "vaulting/vaulted" display states and their debug previews (left on purpose; removing them is a rewrite of the most delicate part of the app).
+- Long passages in `docs/player.md` and `docs/subtitle_translate.md` about removed features (both carry a note saying they are history), mock-ups in `docs/uikit.html`, the dated plans in `docs/superpowers/`, and about 20 comment lines in the player JS that still say "upload".
+- The Stremio manifest text still says playing through Webtor "needs a paid Webtor plan".
 - The "indexers" word remains in the Discover Only setting in the 11 non-English languages.
-- Many large docs under `docs/` still mention removed features in passing; the `CLAUDE.md` "This fork" note says they are historical.
-- Comments in some JS files still mention uploads or Vault.
+- The instance has no administrator password yet.
 - `self-hosted/persist.bak` (4.7 GB, owned by root) can only be deleted by you: `sudo rm -rf self-hosted/persist.bak`.
 
 ---
 
-## 8. State of the repositories
+## 10. State of the repositories
 
 | Repository | Branch | Latest commit |
 |---|---|---|
-| Umbrella (`webtor`) | `simplify` | `199ce6e` |
-| `web-ui` | `simplify` | `27f21126` |
+| Umbrella (`webtor`) | `simplify` | `b69a24c` |
+| `web-ui` | `simplify` | `b4ac2247` |
 | `self-hosted` | `simplify` | `17e260c` |
-| `yts-addon` | `simplify` | `dae5f08` (unchanged) |
+| `yts-addon` | `simplify` | `3553d25` |
 
 - **Run it:** `cd self-hosted && ./scripts/build-custom.sh && docker compose up -d`, then open `http://localhost:8182`.
-- **Go back:** each repo has the tag `stable-pre-simplify`.
+- **Go back:** each repo has the tag `stable-pre-simplify`. The tag `simplify-done` marks the end of the first simplification, before the home page work.
 - **Push later:** nothing has been pushed. If you decide to, the `simplify` branches can be pushed and the umbrella pointers will resolve.
 
 ---
 
-## 9. Where to look
+## 11. Where to look
 
 - Per-slice history: `git log` on the `simplify` branch of each repo.
-- What changed in the docs: `web-ui/CLAUDE.md` ("This fork" section) and the READMEs.
+- What changed in the docs: `web-ui/CLAUDE.md` ("This fork" section), `docs/discover.md` and the READMEs.
+- Dead-code scan summary: `DEAD-CODE-SCAN.md`.
 - Earlier work: `REPORT.md` and `REPORT.pdf` in the umbrella repo.
