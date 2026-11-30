@@ -14,10 +14,10 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 |---|---|
 | Goal | Make the self-hosted Webtor app much simpler, keeping what is tested and working, and then improve the home page |
 | Method | A safety tag and a `simplify` branch in all four repos, then one slice at a time, each tested, rebuilt, checked and committed only on request |
-| `web-ui` | 42 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
+| `web-ui` | 44 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
 | `self-hosted` | 7 commits, 63 files changed, about 9,200 lines deleted (unchanged since the first report) |
 | `yts-addon` | 1 commit: the Top rated and Exclude documentaries switches |
-| Umbrella repo | 34 commits on `simplify`, mostly pointer bumps |
+| Umbrella repo | 36 commits on `simplify`, mostly pointer bumps |
 | Tests at the end | Go: all 55 packages pass (last full run before the player work; the packages touched since pass). JS: 1,359 tests at the last full run; the new modules' tests pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
 | Pushed to GitHub | Nothing. Everything is local on the `simplify` branch |
 
@@ -53,6 +53,7 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 | 14 | Vault | The Vault client, `/vault` page, nav link, profile section, pledge button and modal, API routes, onboarding step; in `self-hosted` the Vault service, its database, bucket, cron jobs and two NATS consumers | `d3454497` (`web-ui`), `17e260c` (`self-hosted`) |
 | 15 | Vaulting/vaulted status states | The nine states of Vault's transfer in the transfer status (chain node, badge, bar, hint), their icons, colours and strings in all 12 languages, the design pages' Vault rows and the tests and fixtures | `ab4ef34a` |
 | 16 | Dead-code scan, groups A to J | See section 5 | nine commits, `39778f90` to `b4ac2247` |
+| 17 | Delete account | The profile's "Delete account" button, the `/profile/delete` route and handler, `DeleteUser` and its test, and the two locale strings in 12 languages. The app has a single `admin` user, so deleting it served no purpose. "Log out" now shows only once an administrator password is set | `4edb530a` |
 
 ---
 
@@ -150,6 +151,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 - Picture-in-picture and the subtitle position work only in Chromium browsers; Firefox and Safari have no API for them. The picture-in-picture window was checked in headless Chromium (the video moved, kept playing, kept its controls) but not seen with subtitles on screen.
 - `Player.wiring.test.js` hangs after 91 passing tests, with or without the latest work.
 - The instance has no administrator password yet.
+- `DeletePrivateTrackers` in `services/api/private_trackers.go` (and its tests) is now unused, because it only ran before an account was deleted. It was left in place.
 - `self-hosted/persist.bak` (4.7 GB, owned by root) can only be deleted by you: `sudo rm -rf self-hosted/persist.bak`.
 
 ---
@@ -159,7 +161,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `b3edfb59` |
+| `web-ui` | `simplify` | `91e9b5b8` |
 | `self-hosted` | `simplify` | `17e260c` |
 | `yts-addon` | `simplify` | `3553d25` |
 
