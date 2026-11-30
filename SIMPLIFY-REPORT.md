@@ -14,10 +14,10 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 |---|---|
 | Goal | Make the self-hosted Webtor app much simpler, keeping what is tested and working, and then improve the home page |
 | Method | A safety tag and a `simplify` branch in all four repos, then one slice at a time, each tested, rebuilt, checked and committed only on request |
-| `web-ui` | 50 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
+| `web-ui` | 52 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
 | `self-hosted` | 7 commits, 63 files changed, about 9,200 lines deleted (unchanged since the first report) |
 | `yts-addon` | 1 commit: the Top rated and Exclude documentaries switches |
-| Umbrella repo | 43 commits on `simplify`, mostly pointer bumps |
+| Umbrella repo | 45 commits on `simplify`, mostly pointer bumps |
 | Tests at the end | Go: all 55 packages pass (last full run before the player work; the packages touched since pass). JS: 1,359 tests at the last full run; the new modules' tests pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
 | Pushed to GitHub | Nothing. Everything is local on the `simplify` branch |
 
@@ -54,6 +54,7 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 | 15 | Vaulting/vaulted status states | The nine states of Vault's transfer in the transfer status (chain node, badge, bar, hint), their icons, colours and strings in all 12 languages, the design pages' Vault rows and the tests and fixtures | `ab4ef34a` |
 | 16 | Dead-code scan, groups A to J | See section 5 | nine commits, `39778f90` to `b4ac2247` |
 | 17 | Delete account | The profile's "Delete account" button, the `/profile/delete` route and handler, `DeleteUser` and its test, the two locale strings in 12 languages, and `DeletePrivateTrackers`, the client call that cleared private tracker records before a deletion. The app has a single `admin` user, so deleting it served no purpose. "Log out" now shows only once an administrator password is set | `4edb530a`, `e4283c2a` |
+| 18 | Stremio addon description | The last sentence, "Playing through Webtor's servers needs a paid Webtor plan.", was upstream wording and is gone; the manifest version went from 0.1.0 to 0.1.1 so Stremio refetches it | `7e3ae646` |
 
 ---
 
@@ -148,7 +149,6 @@ The summary is in `DEAD-CODE-SCAN.md`.
 ## 9. Known leftovers
 
 - Long passages in `docs/player.md` and `docs/subtitle_translate.md` about removed features (both carry a note saying they are history), mock-ups in `docs/uikit.html`, the dated plans in `docs/superpowers/`, and about 20 comment lines in the player JS that still say "upload".
-- The Stremio manifest text still says playing through Webtor "needs a paid Webtor plan".
 - The "indexers" word remains in the Discover Only setting in the 11 non-English languages.
 - Picture-in-picture and the subtitle position work only in Chromium browsers; Firefox and Safari have no API for them. The picture-in-picture window was checked in headless Chromium (the video moved, kept playing, kept its controls) but not seen with subtitles on screen.
 - `Player.wiring.test.js` hangs after 91 passing tests, with or without the latest work.
@@ -162,7 +162,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `a3f081f7` |
+| `web-ui` | `simplify` | `cf4b0154` |
 | `self-hosted` | `simplify` | `17e260c` |
 | `yts-addon` | `simplify` | `3553d25` |
 
