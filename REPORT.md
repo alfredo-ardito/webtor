@@ -1,5 +1,7 @@
 # Webtor local setup: full project report
 
+**Made by Claude Code**
+
 Date: 27 November 2026
 
 This report covers everything built and changed on the self-hosted Webtor instance: the Discover and Continue Watching improvements, the YTS addon, the Docker setup, the repository reorganisation, the pull request to the official project, and the network fix.
