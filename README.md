@@ -1,5 +1,7 @@
 # Webtor, local setup
 
+**Made by Claude Code**
+
 Umbrella repo for my self-hosted [Webtor](https://github.com/webtor-io) setup.
 It holds no code of its own: it pins the three repos that make up the project, side by side.
 
