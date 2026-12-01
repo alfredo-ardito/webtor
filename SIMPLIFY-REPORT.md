@@ -14,10 +14,10 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 |---|---|
 | Goal | Make the self-hosted Webtor app much simpler, keeping what is tested and working, and then improve the home page |
 | Method | A safety tag and a `simplify` branch in all four repos, then one slice at a time, each tested, rebuilt, checked and committed only on request |
-| `web-ui` | 52 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
+| `web-ui` | 54 commits, 783 files changed, about 107,000 lines deleted, about 3,700 added |
 | `self-hosted` | 7 commits, 63 files changed, about 9,200 lines deleted (unchanged since the first report) |
 | `yts-addon` | 1 commit: the Top rated and Exclude documentaries switches |
-| Umbrella repo | 45 commits on `simplify`, mostly pointer bumps |
+| Umbrella repo | 47 commits on `simplify`, mostly pointer bumps |
 | Tests at the end | Go: all 55 packages pass (last full run before the player work; the packages touched since pass). JS: 1,359 tests at the last full run; the new modules' tests pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
 | Pushed to GitHub | Nothing. Everything is local on the `simplify` branch |
 
@@ -55,6 +55,7 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 | 16 | Dead-code scan, groups A to J | See section 5 | nine commits, `39778f90` to `b4ac2247` |
 | 17 | Delete account | The profile's "Delete account" button, the `/profile/delete` route and handler, `DeleteUser` and its test, the two locale strings in 12 languages, and `DeletePrivateTrackers`, the client call that cleared private tracker records before a deletion. The app has a single `admin` user, so deleting it served no purpose. "Log out" now shows only once an administrator password is set | `4edb530a`, `e4283c2a` |
 | 18 | Stremio addon description | The last sentence, "Playing through Webtor's servers needs a paid Webtor plan.", was upstream wording and is gone; the manifest version went from 0.1.0 to 0.1.1 so Stremio refetches it | `7e3ae646` |
+| 19 | Small leftovers | The "indexers" word is gone from the Discover Only setting in the 11 non-English languages, and 11 player comments no longer list user uploads as a source of subtitle tracks | `fcf94c6a` |
 
 ---
 
@@ -126,7 +127,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 - **The logo went home instead of back.** The navbar is redrawn on every page swap, so the first logo handler was lost while a movie played; it now listens on the whole page.
 - **Stale API docs.** The published spec promised `/vault` endpoints that return 404, and a test that checked for them kept passing because the spec was stale.
 - **A mechanism dead since Vault.** The status stream's "final message" was only ever sent for a vaulted torrent, so it did nothing after the Vault removal.
-- **The open instance.** The app warns that anyone who knows the address has full access; setting an administrator password is still to do.
+- **The open instance.** The app warns that anyone who knows the address has full access; an administrator password has since been set.
 
 ---
 
@@ -148,12 +149,9 @@ The summary is in `DEAD-CODE-SCAN.md`.
 
 ## 9. Known leftovers
 
-- Long passages in `docs/player.md` and `docs/subtitle_translate.md` about removed features (both carry a note saying they are history), mock-ups in `docs/uikit.html`, the dated plans in `docs/superpowers/`, and about 20 comment lines in the player JS that still say "upload".
-- The "indexers" word remains in the Discover Only setting in the 11 non-English languages.
+- Long passages in `docs/player.md` and `docs/subtitle_translate.md` about removed features (both carry a note saying they are history), mock-ups in `docs/uikit.html`, the dated plans in `docs/superpowers/`, and the longer comments in `track-picker.js`, `track-dialog.js` and `subtitle-track-reload.js` that still describe uploads (the code they sit beside, such as `dropDeletedTracks`, is still there and probably never runs now).
 - Picture-in-picture and the subtitle position work only in Chromium browsers; Firefox and Safari have no API for them. The picture-in-picture window was checked in headless Chromium (the video moved, kept playing, kept its controls) but not seen with subtitles on screen.
 - `Player.wiring.test.js` hangs after 91 passing tests, with or without the latest work.
-- The instance has no administrator password yet.
-- `self-hosted/persist.bak` (4.7 GB, owned by root) can only be deleted by you: `sudo rm -rf self-hosted/persist.bak`.
 
 ---
 
@@ -162,7 +160,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `cf4b0154` |
+| `web-ui` | `simplify` | `d6437baa` |
 | `self-hosted` | `simplify` | `17e260c` |
 | `yts-addon` | `simplify` | `3553d25` |
 
