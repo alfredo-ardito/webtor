@@ -2,7 +2,7 @@
 
 **Made by Claude Code**
 
-Date: 30 November 2026 (first version 29 November 2026)
+Date: 2 December 2026 (first version 29 November 2026)
 
 This report covers the work done to make the self-hosted Webtor instance simpler and to improve its home page: what was analysed, what was removed slice by slice, what was changed on the home page, how each step was checked, what went wrong along the way, and what is left. It follows the earlier project report (`REPORT.md`), which covers the Discover changes, the YTS addon and the Docker setup.
 
@@ -19,7 +19,7 @@ This report covers the work done to make the self-hosted Webtor instance simpler
 | `yts-addon` | 1 commit: the Top rated and Exclude documentaries switches |
 | Umbrella repo | 47 commits on `simplify`, mostly pointer bumps |
 | Tests at the end | Go: all 55 packages pass (last full run before the player work; the packages touched since pass). JS: 1,359 tests at the last full run; the new modules' tests pass. A few JS tests fail now and then under load and pass when run alone (see section 8) |
-| Pushed to GitHub | Nothing. Everything is local on the `simplify` branch |
+| Pushed to GitHub | The `simplify` branches and tags are pushed to `origin` (the user's own repositories), as a copy in case the PC is lost. Later commits are pushed only when asked |
 
 ---
 
@@ -83,6 +83,7 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Subtitle position | A per-browser setting, 0–40 % of the picture's height: a slider in the player's ⋮ menu and a card in the profile's Preferences, kept in sync. Chromium only | `b3edfb59` |
 | Stretch kept, unless picture-in-picture | The stretch choice was already kept per browser and read at start. Opening picture-in-picture now saves it as off, so a player last used in picture-in-picture starts at the normal width, not stretched and not in a picture-in-picture window | `66bcb295` |
 | Show password | A "Show password" checkbox on the profile's password form and on the password login page, in all 12 languages, so a typed password can be checked before saving | `c58a0896` |
+| Leaving a search keeps the catalog | Clearing a search (the X button, Escape or an empty box) used to land on the first catalog, Cinemeta's; it now returns to the type, catalog and genre or year filter the search was started from, and falls back to the first only if that catalog is gone. Covered by a reducer test and a page test with the X button | `cf176e3f` (merge `7a68748f`) |
 
 ---
 
@@ -160,13 +161,14 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `d6437baa` |
-| `self-hosted` | `simplify` | `17e260c` |
+| `web-ui` | `simplify` | `7a68748f` |
+| `self-hosted` | `simplify` | `fcbd5bb` |
 | `yts-addon` | `simplify` | `3553d25` |
 
 - **Run it:** `cd self-hosted && ./scripts/build-custom.sh && docker compose up -d`, then open `http://localhost:8182`.
 - **Go back:** each repo has the tag `stable-pre-simplify`. The tag `simplify-done` marks the end of the first simplification, before the home page work.
-- **Push later:** nothing has been pushed. If you decide to, the `simplify` branches can be pushed and the umbrella pointers will resolve.
+- **Pushed:** the `simplify` branches and tags are on `origin`. The search-exit fix is committed locally and not pushed yet.
+- **Backup:** `self-hosted/scripts/backup.sh [folder]` stops the containers, packs `persist/` into a dated, unencrypted `.tar.gz` (mode 600, default folder `~/webtor-backups`), reads it through Docker so the database folder is readable, checks the archive and starts the containers again. The archive holds secrets and sits on the same machine unless copied elsewhere.
 
 ---
 
