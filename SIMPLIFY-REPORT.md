@@ -2,7 +2,7 @@
 
 **Made by Claude Code**
 
-Date: 8 December 2026 (first version 29 November 2026)
+Date: 9 December 2026 (first version 29 November 2026)
 
 This report covers the work done to make the self-hosted Webtor instance simpler and to improve its home page: what was analysed, what was removed slice by slice, what was changed on the home page, how each step was checked, what went wrong along the way, and what is left. It follows the earlier project report (`REPORT.md`), which covers the Discover changes, the YTS addon and the Docker setup.
 
@@ -85,6 +85,8 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Show password | A "Show password" checkbox on the profile's password form and on the password login page, in all 12 languages, so a typed password can be checked before saving | `c58a0896` |
 | Leaving a search keeps the catalog | Clearing a search (the X button, Escape or an empty box) used to land on the first catalog, Cinemeta's; it now returns to the type, catalog and genre or year filter the search was started from, and falls back to the first only if that catalog is gone. Covered by a reducer test and a page test with the X button | `cf176e3f` (merge `7a68748f`) |
 | Viewed tab | A third button next to Catalog and Watchlist lists the films you finished or marked as watched, as posters that open for rewatching; each card carries the Watched badge. Endpoint `GET /discover/viewed`, URL `?viewed=1`, text in all 12 languages, with reducer and page tests | `ade1f322` (merge `8f003935`) |
+| Status in the navbar | The sticky status bar under the navbar is gone. A chip in the navbar shows speed, seeders and cache while something moves (icon and dot on a phone; amber when the swarm holds the transfer back, pink at the plan's cap); a press opens the full status block in a panel. `lib/stickyStatus.js` became `lib/reveal.js`; string `nav.status` in all 12 languages; new chip tests | `7e58ec59` (merge `d756edba`) |
+| "Buffer full" instead of "paused" | The swarm→cache link said "paused" while the film played, because the seeder's pacing rests the download once enough is cached ahead. It now says "buffer full" (own string `resource.status.chain.cacheFull`, 12 languages); the player's own pause keeps its word | `7e58ec59` |
 
 ---
 
@@ -163,7 +165,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `8f003935` |
+| `web-ui` | `simplify` | `d756edba` |
 | `self-hosted` | `simplify` | d89c758 |
 | `yts-addon` | `simplify` | `3553d25` |
 
