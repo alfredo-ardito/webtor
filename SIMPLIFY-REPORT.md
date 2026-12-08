@@ -2,7 +2,7 @@
 
 **Made by Claude Code**
 
-Date: 2 December 2026 (first version 29 November 2026)
+Date: 8 December 2026 (first version 29 November 2026)
 
 This report covers the work done to make the self-hosted Webtor instance simpler and to improve its home page: what was analysed, what was removed slice by slice, what was changed on the home page, how each step was checked, what went wrong along the way, and what is left. It follows the earlier project report (`REPORT.md`), which covers the Discover changes, the YTS addon and the Docker setup.
 
@@ -84,6 +84,7 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Stretch kept, unless picture-in-picture | The stretch choice was already kept per browser and read at start. Opening picture-in-picture now saves it as off, so a player last used in picture-in-picture starts at the normal width, not stretched and not in a picture-in-picture window | `66bcb295` |
 | Show password | A "Show password" checkbox on the profile's password form and on the password login page, in all 12 languages, so a typed password can be checked before saving | `c58a0896` |
 | Leaving a search keeps the catalog | Clearing a search (the X button, Escape or an empty box) used to land on the first catalog, Cinemeta's; it now returns to the type, catalog and genre or year filter the search was started from, and falls back to the first only if that catalog is gone. Covered by a reducer test and a page test with the X button | `cf176e3f` (merge `7a68748f`) |
+| Viewed tab | A third button next to Catalog and Watchlist lists the films you finished or marked as watched, as posters that open for rewatching; each card carries the Watched badge. Endpoint `GET /discover/viewed`, URL `?viewed=1`, text in all 12 languages, with reducer and page tests | `ade1f322` (merge `8f003935`) |
 
 ---
 
@@ -145,6 +146,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Two existing Discover tests asserted the old reset of filters | They expected a catalog to open unfiltered | Updated to the new behaviour |
 | A removed function took its explanatory comment with it | The comment was attached to a wrapper | Restored onto the real function |
 | A few tests fail only in the full run | Timing under load (`TestStatusStream_*`, one Umami and one `pollProgress` test and similar) | They pass when run alone; not caused by the changes |
+| Films stopped after 3–12 minutes with "buffering" and rewound, despite many seeders | The container's autocleaner (defaults: start below 25% free, clean up to 35%) always ran on a disk with ~23% free, every 5 minutes, and deleted the live transcoder folder and torrent data; ffmpeg died and the player lost its segments. Pacing and proxy timeouts were tested and ruled out | `CLEANER_KEEP_FREE: "10%"` and `CLEANER_FREE: "15%"` in `self-hosted/docker-compose.yml`; four films then played to the end without a stall |
 
 ---
 
@@ -161,8 +163,8 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `7a68748f` |
-| `self-hosted` | `simplify` | `fcbd5bb` |
+| `web-ui` | `simplify` | `8f003935` |
+| `self-hosted` | `simplify` | d89c758 |
 | `yts-addon` | `simplify` | `3553d25` |
 
 - **Run it:** `cd self-hosted && ./scripts/build-custom.sh && docker compose up -d`, then open `http://localhost:8182`.
