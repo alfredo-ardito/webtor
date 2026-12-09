@@ -36,3 +36,7 @@ git add self-hosted web-ui yts-addon   # whichever moved
 git commit -m "Bump submodules" && git push
 git submodule update --remote          # pull the latest of every tracked branch
 ```
+
+## Backup
+
+`self-hosted/scripts/backup.sh [destination-dir]` stops the containers, packs `persist/` into a dated, unencrypted `.tar.gz` (mode 600, default folder `~/webtor-backups`), checks it and starts the containers again. By default it leaves out the downloaded torrent data (`persist/data`, tens of GB, fetched again on demand), so a backup is a few MB: the database, the secrets, the posters. `--full` packs everything. The archive holds secrets and sits on the same machine unless you copy it elsewhere.

@@ -169,13 +169,13 @@ The summary is in `DEAD-CODE-SCAN.md`.
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
 | `web-ui` | `simplify` | `b7105068` |
-| `self-hosted` | `simplify` | d89c758 |
+| `self-hosted` | `simplify` | `df18a97` |
 | `yts-addon` | `simplify` | `3553d25` |
 
 - **Run it:** `cd self-hosted && ./scripts/build-custom.sh && docker compose up -d`, then open `http://localhost:8182`.
 - **Go back:** each repo has the tag `stable-pre-simplify`. The tag `simplify-done` marks the end of the first simplification, before the home page work.
 - **Pushed:** the `simplify` branches and tags are on `origin`. The search-exit fix is pushed too.
-- **Backup:** `self-hosted/scripts/backup.sh [folder]` stops the containers, packs `persist/` into a dated, unencrypted `.tar.gz` (mode 600, default folder `~/webtor-backups`), reads it through Docker so the database folder is readable, checks the archive and starts the containers again. The archive holds secrets and sits on the same machine unless copied elsewhere.
+- **Backup:** `self-hosted/scripts/backup.sh [folder]` stops the containers, packs `persist/` into a dated, unencrypted `.tar.gz` (mode 600, default folder `~/webtor-backups`), leaves out the downloaded torrent data by default (`--full` packs it too, so a backup is a few MB instead of 15 GB), reads it through Docker so the database folder is readable, checks the archive and starts the containers again. The archive holds secrets and sits on the same machine unless copied elsewhere.
 
 ---
 
