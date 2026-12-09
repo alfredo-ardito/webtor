@@ -90,6 +90,7 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Navbar status survives page swaps | Every page swap redraws the navbar, which orphaned the chip and its panel: a film opened from Continue Watching showed no status until a reload. The chip is now looked up per update and the panel's copy is rebuilt in the new navbar. The chip's speed is the link that moves, else the one that rests ("buffer full"); a bare dash is left out | `navbar-status-fix` (merge `5db61265`) |
 | Dead posters fall back | A stored poster link can die (IMDB's image host answers 404 for some titles, for example Matchbox). A card whose poster fails now asks the server's own poster service once before showing the placeholder. Matchbox itself has no poster anywhere online, so its image was put into the poster cache by hand (`persist/storage/posters/movie/tt28498219/`) | `poster-fallback` (merge `e753844a`; box always shown since `b7105068`) |
 | Viewed search box | When the Viewed list holds any films, a box above the grid filters it by title as you type (case and accents ignored; shown or original title); 12 languages | `poster-fallback` (merge `e753844a`; box always shown since `b7105068`) |
+| Trailers | A Trailer button in the film's window and a play button at the bottom left of each catalog poster that has a trailer (Cinemeta lists them on the item; other cards ask once they scroll into view, 4 at a time). The trailer plays in a YouTube privacy-enhanced embed that is only loaded when the button is pressed, in a window that dims the whole page; closing it does not open the film behind it. Catalog cards now know the selected type, which also fixed the poster fallback for series; 12 languages, new tests | `trailer` (merge `7bf5bcc3`) |
 
 ---
 
@@ -168,7 +169,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `b7105068` |
+| `web-ui` | `simplify` | `7bf5bcc3` |
 | `self-hosted` | `simplify` | `df18a97` |
 | `yts-addon` | `simplify` | `3553d25` |
 
