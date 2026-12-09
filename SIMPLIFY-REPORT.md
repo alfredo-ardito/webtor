@@ -88,6 +88,8 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Status in the navbar | The sticky status bar under the navbar is gone. A chip in the navbar shows speed, seeders and cache while something moves (icon and dot on a phone; amber when the swarm holds the transfer back, pink at the plan's cap); a press opens the full status block in a panel. `lib/stickyStatus.js` became `lib/reveal.js`; string `nav.status` in all 12 languages; new chip tests | `7e58ec59` (merge `d756edba`) |
 | "Buffer full" instead of "paused" | The swarm→cache link said "paused" while the film played, because the seeder's pacing rests the download once enough is cached ahead. It now says "buffer full" (own string `resource.status.chain.cacheFull`, 12 languages); the player's own pause keeps its word | `7e58ec59` |
 | Navbar status survives page swaps | Every page swap redraws the navbar, which orphaned the chip and its panel: a film opened from Continue Watching showed no status until a reload. The chip is now looked up per update and the panel's copy is rebuilt in the new navbar. The chip's speed is the link that moves, else the one that rests ("buffer full"); a bare dash is left out | `navbar-status-fix` (merge `5db61265`) |
+| Dead posters fall back | A stored poster link can die (IMDB's image host answers 404 for some titles, for example Matchbox). A card whose poster fails now asks the server's own poster service once before showing the placeholder. Matchbox itself has no poster anywhere online, so its image was put into the poster cache by hand (`persist/storage/posters/movie/tt28498219/`) | `poster-fallback` (merge `e753844a`) |
+| Viewed search box | Once the Viewed list holds 8 or more films, a box above the grid filters it by title as you type (case and accents ignored; shown or original title); 12 languages | `poster-fallback` (merge `e753844a`) |
 
 ---
 
@@ -166,7 +168,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `5db61265` |
+| `web-ui` | `simplify` | `e753844a` |
 | `self-hosted` | `simplify` | d89c758 |
 | `yts-addon` | `simplify` | `3553d25` |
 
