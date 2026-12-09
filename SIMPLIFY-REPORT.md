@@ -87,6 +87,7 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Viewed tab | A third button next to Catalog and Watchlist lists the films you finished or marked as watched, as posters that open for rewatching; each card carries the Watched badge. Endpoint `GET /discover/viewed`, URL `?viewed=1`, text in all 12 languages, with reducer and page tests | `ade1f322` (merge `8f003935`) |
 | Status in the navbar | The sticky status bar under the navbar is gone. A chip in the navbar shows speed, seeders and cache while something moves (icon and dot on a phone; amber when the swarm holds the transfer back, pink at the plan's cap); a press opens the full status block in a panel. `lib/stickyStatus.js` became `lib/reveal.js`; string `nav.status` in all 12 languages; new chip tests | `7e58ec59` (merge `d756edba`) |
 | "Buffer full" instead of "paused" | The swarm→cache link said "paused" while the film played, because the seeder's pacing rests the download once enough is cached ahead. It now says "buffer full" (own string `resource.status.chain.cacheFull`, 12 languages); the player's own pause keeps its word | `7e58ec59` |
+| Navbar status survives page swaps | Every page swap redraws the navbar, which orphaned the chip and its panel: a film opened from Continue Watching showed no status until a reload. The chip is now looked up per update and the panel's copy is rebuilt in the new navbar. The chip's speed is the link that moves, else the one that rests ("buffer full"); a bare dash is left out | `navbar-status-fix` (merge `5db61265`) |
 
 ---
 
@@ -165,7 +166,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `d756edba` |
+| `web-ui` | `simplify` | `5db61265` |
 | `self-hosted` | `simplify` | d89c758 |
 | `yts-addon` | `simplify` | `3553d25` |
 
