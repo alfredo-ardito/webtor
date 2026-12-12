@@ -171,7 +171,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `b9e3cc6e` |
+| `web-ui` | `simplify` | `2cbc16e4` |
 | `self-hosted` | `simplify` | `df18a97` |
 | `yts-addon` | `simplify` | `3553d25` |
 
