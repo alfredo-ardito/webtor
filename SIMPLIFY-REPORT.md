@@ -2,7 +2,7 @@
 
 **Made by Claude Code**
 
-Date: 9 December 2026 (first version 29 November 2026)
+Date: 12 December 2026 (first version 29 November 2026)
 
 This report covers the work done to make the self-hosted Webtor instance simpler and to improve its home page: what was analysed, what was removed slice by slice, what was changed on the home page, how each step was checked, what went wrong along the way, and what is left. It follows the earlier project report (`REPORT.md`), which covers the Discover changes, the YTS addon and the Docker setup.
 
@@ -90,6 +90,7 @@ After the removals, the home page and the Discover app were reworked. Each item 
 | Navbar status survives page swaps | Every page swap redraws the navbar, which orphaned the chip and its panel: a film opened from Continue Watching showed no status until a reload. The chip is now looked up per update and the panel's copy is rebuilt in the new navbar. The chip's speed is the link that moves, else the one that rests ("buffer full"); a bare dash is left out | `navbar-status-fix` (merge `5db61265`) |
 | Dead posters fall back | A stored poster link can die (IMDB's image host answers 404 for some titles, for example Matchbox). A card whose poster fails now asks the server's own poster service once before showing the placeholder. Matchbox itself has no poster anywhere online, so its image was put into the poster cache by hand (`persist/storage/posters/movie/tt28498219/`) | `poster-fallback` (merge `e753844a`; box always shown since `b7105068`) |
 | Viewed search box | When the Viewed list holds any films, a box above the grid filters it by title as you type (case and accents ignored; shown or original title); 12 languages | `poster-fallback` (merge `e753844a`; box always shown since `b7105068`) |
+| Cards per row | The profile has a new card, "Cards per row" (4, 5 or 6), for the Discover grids (Catalog, Watchlist, Viewed, search). Kept per browser, applied at once to open grids; phones and small windows keep their own columns, and 5 and 6 apply from the `lg` breakpoint; 12 languages | `grid-columns` (merge `b9e3cc6e`) |
 | Trailers | A Trailer button in the film's window and a play button at the bottom left of each catalog poster that has a trailer (Cinemeta lists them on the item; other cards ask once they scroll into view, 4 at a time). The trailer plays in a YouTube privacy-enhanced embed that is only loaded when the button is pressed, in a window that dims the whole page; closing it does not open the film behind it. Catalog cards now know the selected type, which also fixed the poster fallback for series; 12 languages, new tests | `trailer` (merge `7bf5bcc3`) |
 
 ---
@@ -169,7 +170,7 @@ The summary is in `DEAD-CODE-SCAN.md`.
 | Repository | Branch | Latest commit |
 |---|---|---|
 | Umbrella (`webtor`) | `simplify` | see `git log` (pointer bumps) |
-| `web-ui` | `simplify` | `7bf5bcc3` |
+| `web-ui` | `simplify` | `b9e3cc6e` |
 | `self-hosted` | `simplify` | `df18a97` |
 | `yts-addon` | `simplify` | `3553d25` |
 
