@@ -2,7 +2,7 @@
 
 **Made by Claude Code**
 
-Date: 12 December 2026 (first version 29 November 2026)
+Date: 13 December 2026 (first version 29 November 2026)
 
 This report covers the work done to make the self-hosted Webtor instance simpler and to improve its home page: what was analysed, what was removed slice by slice, what was changed on the home page, how each step was checked, what went wrong along the way, and what is left. It follows the earlier project report (`REPORT.md`), which covers the Discover changes, the YTS addon and the Docker setup.
 
